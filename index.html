@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>XAUUSD · News Trading Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root{
+    --bg:#09090b; --panel:#131319; --panel-2:#1a1a22; --line:#27272f;
+    --txt:#ebe8e1; --dim:#8d8b86; --faint:#5e5d59; --ink2:#c6c3bb; --on-gold:#09090b;
+    --gold:#e8c468; --gold-deep:#b8902f;
+    --t1:#ff5c5c; --t2:#f0a73c; --t3:#5db1c9;
+    --up:#4ed29a; --down:#ff6b6b;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --serif:'Fraunces',Georgia,serif;
+    --nav-h:68px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:
+      radial-gradient(700px 380px at 90% -8%, rgba(232,196,104,.10), transparent 60%),
+      radial-gradient(600px 360px at -10% 105%, rgba(93,177,201,.05), transparent 60%),
+      var(--bg);
+    color:var(--txt); font-family:var(--mono); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  }
+  .app{max-width:460px;margin:0 auto;min-height:100vh;position:relative;}
+
+  /* ---- sticky header ---- */
+  .top{
+    position:sticky;top:0;z-index:40;
+    backdrop-filter:blur(14px);
+    background:rgba(9,9,11,.82);
+    border-bottom:1px solid var(--line);
+    padding:14px 18px calc(14px) 18px;
+    padding-top:max(14px,env(safe-area-inset-top));
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .brand{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:7px;}
+  .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--t1);box-shadow:0 0 9px var(--t1);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .spot{text-align:right;font-size:11px;color:var(--dim);}
+  .spot b{display:block;color:var(--gold);font-size:15px;font-weight:700;letter-spacing:.01em;}
+
+  /* ---- views ---- */
+  main{padding:20px 16px 28px;}
+  .view{display:none;animation:fade .3s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .view-title{font-family:var(--serif);font-weight:900;font-size:30px;letter-spacing:-.02em;line-height:1.05;margin-bottom:4px;}
+  .view-title em{font-style:italic;color:var(--gold);}
+  .view-sub{color:var(--dim);font-size:12.5px;margin-bottom:20px;max-width:40ch;}
+
+  /* ---- tier label ---- */
+  .tierlabel{display:flex;align-items:center;gap:9px;margin:22px 0 11px;}
+  .tag{font-weight:700;font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:5px;text-transform:uppercase;}
+  .tag.t1{background:rgba(255,92,92,.13);color:var(--t1);border:1px solid rgba(255,92,92,.3);}
+  .tag.t2{background:rgba(240,167,60,.12);color:var(--t2);border:1px solid rgba(240,167,60,.3);}
+  .tag.t3{background:rgba(93,177,201,.12);color:var(--t3);border:1px solid rgba(93,177,201,.3);}
+  .tierlabel .lbl{font-family:var(--serif);font-size:16px;font-weight:600;}
+  .tierlabel .lbl small{color:var(--dim);font-family:var(--mono);font-size:11px;font-weight:400;}
+
+  /* ---- accordion ---- */
+  .acc{display:flex;flex-direction:column;gap:9px;}
+  .item{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    position:relative;transition:border-color .2s;
+  }
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;}
+  .item.b1::before{background:var(--t1);} .item.b2::before{background:var(--t2);} .item.b3::before{background:var(--t3);}
+  .item.bg::before{background:var(--gold-deep);}
+  .head{display:flex;align-items:center;gap:12px;padding:15px 16px 15px 18px;cursor:pointer;}
+  .head .main{flex:1;min-width:0;}
+  .head .name{font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:-.01em;}
+  .head .meta{font-size:10.5px;color:var(--faint);margin-top:2px;}
+  .head .move{text-align:right;white-space:nowrap;}
+  .head .move .usd{font-size:14px;font-weight:700;color:var(--gold);}
+  .head .move .pips{display:block;font-size:9.5px;color:var(--faint);}
+  .chev{width:18px;height:18px;flex-shrink:0;color:var(--dim);transition:transform .25s;}
+  .item.open .chev{transform:rotate(180deg);}
+  .body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+  .body-in{padding:0 18px 16px;font-size:12.5px;color:var(--ink2);line-height:1.65;}
+  .body-in .row{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);}
+  .body-in .row:first-child{border-top:none;}
+  .body-in .k{color:var(--dim);min-width:62px;flex-shrink:0;}
+  .arrow-up{color:var(--up);font-weight:700;} .arrow-dn{color:var(--down);font-weight:700;}
+
+  /* ---- playbook strategy cards ---- */
+  .strat .name{display:flex;align-items:center;gap:9px;}
+  .pill{font-size:9px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border-radius:20px;text-transform:uppercase;}
+  .pill.safe{background:rgba(78,210,154,.13);color:var(--up);border:1px solid rgba(78,210,154,.3);}
+  .pill.mid{background:rgba(240,167,60,.12);color:var(--t2);border:1px solid rgba(240,167,60,.3);}
+  .pill.risk{background:rgba(255,92,92,.13);color:var(--t1);border:1px solid rgba(255,92,92,.3);}
+
+  /* ---- spike timeline ---- */
+  .timeline{position:relative;margin:6px 0 4px;padding-left:30px;}
+  .timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(var(--t3),var(--gold),var(--t1),var(--gold-deep));}
+  .tl{position:relative;padding:0 0 18px;}
+  .tl:last-child{padding-bottom:0;}
+  .tl::before{content:"";position:absolute;left:-25px;top:3px;width:11px;height:11px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--gold);}
+  .tl.hot::before{border-color:var(--t1);box-shadow:0 0 8px var(--t1);}
+  .tl .t{font-weight:700;font-size:12px;color:var(--gold);}
+  .tl.hot .t{color:var(--t1);}
+  .tl .d{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.55;}
+
+  /* ---- generic info card ---- */
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);
+    border-radius:12px;padding:16px 17px;margin-bottom:11px;}
+  .card h3{font-family:var(--serif);font-size:15px;font-weight:600;margin-bottom:9px;color:var(--gold);display:flex;align-items:center;gap:8px;}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .card li{font-size:12.5px;color:var(--ink2);padding-left:17px;position:relative;line-height:1.55;}
+  .card li::before{content:"▸";position:absolute;left:0;color:var(--gold-deep);}
+  .card li b{color:var(--txt);}
+
+  /* direction logic mini-table */
+  .logic{display:flex;flex-direction:column;gap:1px;border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .logic .lr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+    background:var(--panel);padding:11px 13px;font-size:12px;}
+  .logic .lr .c{color:var(--ink2);}
+  .logic .lr .mid{color:var(--faint);font-size:14px;}
+  .logic .lr.head{background:var(--panel-2);color:var(--dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase;}
+
+  /* ---- checklist ---- */
+  .progress{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .bar{flex:1;height:7px;background:var(--panel-2);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .35s;border-radius:10px;}
+  .pcount{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap;}
+  .check{display:flex;align-items:flex-start;gap:13px;background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);border-radius:11px;padding:14px 15px;margin-bottom:8px;cursor:pointer;transition:border-color .2s,opacity .2s;}
+  .check:active{transform:scale(.99);}
+  .box{width:21px;height:21px;border-radius:6px;border:2px solid var(--faint);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .box svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:.2s;color:var(--on-gold);}
+  .check.done .box{background:var(--gold);border-color:var(--gold);}
+  .check.done .box svg{opacity:1;transform:scale(1);}
+  .check.done .ctxt{color:var(--faint);text-decoration:line-through;}
+  .ctxt{font-size:13px;color:var(--txt);line-height:1.5;}
+
+  .callout{border:1px dashed var(--gold-deep);background:rgba(232,196,104,.05);border-radius:11px;
+    padding:13px 15px;font-size:12px;color:var(--ink2);line-height:1.6;margin:14px 0;}
+  .callout b{color:var(--gold);}
+
+  .disc{font-size:10.5px;color:var(--faint);line-height:1.65;margin-top:22px;border-top:1px solid var(--line);padding-top:16px;}
+
+  /* ---- bottom nav ---- */
+  nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background:rgba(13,13,17,.92);backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);
+    display:flex;
+  }
+  .nav-in{max-width:460px;margin:0 auto;width:100%;display:flex;}
+  .nb{flex:1;background:none;border:none;color:var(--faint);font-family:var(--mono);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    cursor:pointer;font-size:10px;letter-spacing:.03em;transition:color .2s;padding-top:8px;}
+  .nb svg{width:21px;height:21px;transition:transform .2s;}
+  .nb.active{color:var(--gold);}
+  .nb.active svg{transform:translateY(-1px);}
+  .nb.active .nb-dot{opacity:1;}
+  .nb-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:0;transition:.2s;position:absolute;bottom:6px;}
+  .nb{position:relative;}
+
+  /* theme toggle */
+  .rgt{display:flex;align-items:center;gap:11px;}
+  .tbtn{background:var(--panel-2);border:1px solid var(--line);color:var(--gold);
+    width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .15s,background .2s,border-color .2s;flex-shrink:0;}
+  .tbtn:active{transform:scale(.92);}
+  .tbtn svg{width:17px;height:17px;}
+  .tbtn .moon{display:none;}
+  body.light .tbtn .moon{display:block;}
+  body.light .tbtn .sun{display:none;}
+
+  /* ---- LIGHT THEME ---- */
+  body.light{
+    --bg:#f3efe6; --panel:#ffffff; --panel-2:#f6f2e9; --line:#e4ddcd;
+    --txt:#23211b; --dim:#6f6c62; --faint:#a39e91; --ink2:#4a473f;
+    --gold:#9c7718; --gold-deep:#7e5f10; --on-gold:#ffffff;
+    --t1:#cf3b3b; --t2:#bf7a12; --t3:#2f86a0; --up:#1f9e6a; --down:#cf3b3b;
+    background:
+      radial-gradient(700px 380px at 90% -8%, rgba(156,119,24,.12), transparent 60%),
+      radial-gradient(600px 360px at -10% 105%, rgba(47,134,160,.07), transparent 60%),
+      var(--bg);
+  }
+  body.light .top{background:rgba(243,239,230,.82);}
+  body.light nav{background:rgba(255,255,255,.9);}
+  body.light .callout{background:rgba(156,119,24,.07);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="brand"><span class="dot"></span> XAU/USD · NEWS PLAYBOOK</div>
+    <div class="rgt"><button id="themeBtn" class="tbtn" aria-label="Toggle light or dark theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><div class="spot">spot ≈ <b>$4,460</b></div></div>
+  </div>
+
+  <main>
+
+  <!-- ============ VIEW 1: MOVERS ============ -->
+  <section class="view active" id="v-movers">
+    <h1 class="view-title">What moves <em>gold</em>.</h1>
+    <p class="view-sub">Scheduled US releases ranked by impact. Tap any event for the direction logic. $1 = 10 pips.</p>
+    <div class="callout" style="margin-top:0">Each event shows its <b>ET</b> time and your <b>SGT</b> time. SGT is for US summer — in the US winter <b>add 1 hour</b>, since Singapore doesn’t change clocks.</div>
+
+    <div class="tierlabel"><span class="tag t1">Tier 1</span><span class="lbl">Heavy hitters <small>— go flat</small></span></div>
+    <div class="acc">
+      <div class="item b1">
+        <div class="head"><div class="main"><div class="name">FOMC + Powell Presser</div><div class="meta">2pm ET (presser 2:30) · ≈2–2:30am SGT next day · 8×/yr</div></div><div class="move"><span class="usd">$40–120+</span><span class="pips">400–1,200+ pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">Hawkish</span><span>rates higher-for-longer → USD ↑, real yields ↑ → <span class="arrow-dn">gold ↓</span></span></div>
+          <div class="row"><span class="k">Dovish</span><span>cut signals → USD ↓ → <span class="arrow-up">gold ↑</span></span></div>
+          <div class="row"><span class="k">Watch</span><span>the tone in the press conference and the dot plot, not just the rate.</span></div>
+        </div></div>
+      </div>
+      <div class="item b1">
+        <div class="head"><div class="main"><div class="name">CPI — Inflation</div><div class="meta">8:30am ET · ≈8:30pm SGT · monthly, ~mid-month</div></div><div class="move"><span class="usd">$30–90+</span><span class="pips">300–900+ pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">Hot</span><span>higher than expected → hawkish → <span class="arrow-dn">gold ↓</span></span></div>
+          <div class="row"><span class="k">Cool</span><span>below expected → cut hopes → <span class="arrow-up">gold ↑</span></span></div>
+          <div class="row"><span class="k">Watch</span><span>core (ex food &amp; energy) MoM vs consensus — that's the headline trade.</span></div>
+        </div></div>
+      </div>
+      <div class="item b1">
+        <div class="head"><div class="main"><div class="name">NFP — Payrolls</div><div class="meta">8:30am ET · ≈8:30pm SGT · 1st Friday</div></div><div class="move"><span class="usd">$25–80+</span><span class="pips">250–800+ pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">Strong</span><span>big beat → hawkish → <span class="arrow-dn">gold ↓</span></span></div>
+          <div class="row"><span class="k">Weak</span><span>miss / rising unemployment → <span class="arrow-up">gold ↑</span></span></div>
+          <div class="row"><span class="k">Watch</span><span>3 prints at once (jobs, unemployment, avg earnings) can conflict → whipsaw.</span></div>
+        </div></div>
+      </div>
+      <div class="item b1">
+        <div class="head"><div class="main"><div class="name">Fed Chair Speeches / Jackson Hole</div><div class="meta">Ad-hoc times · Jackson Hole late Aug</div></div><div class="move"><span class="usd">$20–70</span><span class="pips">200–700 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">Logic</span><span>headline-driven; trades on any shift in the rate-path message.</span></div>
+          <div class="row"><span class="k">Watch</span><span>unscheduled in impact — algos parse it live; the move can come mid-sentence.</span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="tierlabel"><span class="tag t2">Tier 2</span><span class="lbl">Strong <small>— trade with care</small></span></div>
+    <div class="acc">
+      <div class="item b2"><div class="head"><div class="main"><div class="name">Core PCE</div><div class="meta">8:30am ET · ≈8:30pm SGT · monthly, month-end</div></div><div class="move"><span class="usd">$20–50</span><span class="pips">200–500 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Hot</span><span><span class="arrow-dn">gold ↓</span> · Cool → <span class="arrow-up">gold ↑</span></span></div><div class="row"><span class="k">Note</span><span>comes late in the month, often after CPI already moved the narrative.</span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">US GDP (Advance)</div><div class="meta">8:30am ET · ≈8:30pm SGT · quarterly (advance)</div></div><div class="move"><span class="usd">$15–40</span><span class="pips">150–400 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Strong</span><span><span class="arrow-dn">gold ↓</span> · Weak → <span class="arrow-up">gold ↑</span></span></div><div class="row"><span class="k">Note</span><span>advance reading moves most; revisions barely register.</span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">PPI — Producer Prices</div><div class="meta">8:30am ET · ≈8:30pm SGT · monthly</div></div><div class="move"><span class="usd">$15–40</span><span class="pips">150–400 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Hot</span><span><span class="arrow-dn">gold ↓</span> · often previews CPI direction.</span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">Retail Sales</div><div class="meta">8:30am ET · ≈8:30pm SGT · monthly, ~mid-month</div></div><div class="move"><span class="usd">$15–35</span><span class="pips">150–350 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Strong</span><span><span class="arrow-dn">gold ↓</span> · Weak → <span class="arrow-up">gold ↑</span></span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">JOLTS Job Openings</div><div class="meta">10am ET · ≈10pm SGT · monthly</div></div><div class="move"><span class="usd">$15–35</span><span class="pips">150–350 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">High</span><span>tight labour → hawkish → <span class="arrow-dn">gold ↓</span></span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">ISM PMI (Mfg / Services)</div><div class="meta">10am ET · ≈10pm SGT · monthly</div></div><div class="move"><span class="usd">$10–30</span><span class="pips">100–300 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">&gt;50</span><span>expansion / strong → <span class="arrow-dn">gold ↓</span>; prices-paid sub-index moves it too.</span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">FOMC Minutes</div><div class="meta">2pm ET · ≈2am SGT next day · 3 wks after meeting</div></div><div class="move"><span class="usd">$10–30</span><span class="pips">100–300 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>moves on tone surprises vs what Powell already said.</span></div></div></div></div>
+      <div class="item b2"><div class="head"><div class="main"><div class="name">ADP Employment</div><div class="meta">8:15am ET · ≈8:15pm SGT · Wed before NFP</div></div><div class="move"><span class="usd">$10–25</span><span class="pips">100–250 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>traded as an NFP preview — but correlation to NFP is loose.</span></div></div></div></div>
+    </div>
+
+    <div class="tierlabel"><span class="tag t3">Tier 3</span><span class="lbl">Situational <small>— spikes on trend breaks</small></span></div>
+    <div class="acc">
+      <div class="item b3"><div class="head"><div class="main"><div class="name">UoM Sentiment + Inflation Exp.</div><div class="meta">10am ET · ≈10pm SGT · twice a month</div></div><div class="move"><span class="usd">$10–25</span><span class="pips">100–250 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>the 5-yr inflation expectation print is what algos react to.</span></div></div></div></div>
+      <div class="item b3"><div class="head"><div class="main"><div class="name">Initial Jobless Claims</div><div class="meta">8:30am ET · ≈8:30pm SGT · every Thursday</div></div><div class="move"><span class="usd">$5–20</span><span class="pips">50–200 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>usually quiet; only big when it breaks a multi-week trend.</span></div></div></div></div>
+      <div class="item b3"><div class="head"><div class="main"><div class="name">Non-Chair Fed Speakers</div><div class="meta">Ad-hoc times · frequent</div></div><div class="move"><span class="usd">$5–20</span><span class="pips">50–200 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>matters when a voting member shifts the consensus tone.</span></div></div></div></div>
+      <div class="item b3"><div class="head"><div class="main"><div class="name">CB Consumer Confidence</div><div class="meta">10am ET · ≈10pm SGT · last Tuesday</div></div><div class="move"><span class="usd">$5–15</span><span class="pips">50–150 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>rarely a standalone trade; adds to a bias.</span></div></div></div></div>
+      <div class="item b3"><div class="head"><div class="main"><div class="name">Durable Goods Orders</div><div class="meta">8:30am ET · ≈8:30pm SGT · monthly, month-end</div></div><div class="move"><span class="usd">$5–15</span><span class="pips">50–150 pips</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="body"><div class="body-in"><div class="row"><span class="k">Note</span><span>look at ex-transport core; headline is unreliable.</span></div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW 2: PLAYBOOK ============ -->
+  <section class="view" id="v-play">
+    <h1 class="view-title">The <em>playbook</em>.</h1>
+    <p class="view-sub">Five ways to handle a release. Tap one for when to use it and where it bites. There's no "best" — only what fits your edge.</p>
+
+    <div class="acc">
+      <div class="item bg strat">
+        <div class="head"><div class="main"><div class="name">Stay flat <span class="pill safe">lowest risk</span></div><div class="meta">Skip the event entirely</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">What</span><span>close out or simply don't trade through the release.</span></div>
+          <div class="row"><span class="k">When</span><span>you have no edge on the number, or the spread/whipsaw risk is too high.</span></div>
+          <div class="row"><span class="k">Why</span><span>news is the single easiest place to get stopped on pure noise. Cash is a position.</span></div>
+          <div class="row"><span class="k">Cost</span><span>FOMO if a clean move runs without you.</span></div>
+        </div></div>
+      </div>
+      <div class="item bg strat">
+        <div class="head"><div class="main"><div class="name">Trade the settle <span class="pill safe">recommended</span></div><div class="meta">Wait out the spike, enter on confirmation</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">What</span><span>no fresh entry pre-release; let the first 5–15 min play out, then trade the direction that holds.</span></div>
+          <div class="row"><span class="k">How</span><span>wait for price to retest a broken level / form structure, enter with the move, stop beyond the swing.</span></div>
+          <div class="row"><span class="k">When</span><span>most traders, most events. The default for a reason.</span></div>
+          <div class="row"><span class="k">Cost</span><span>you give up the initial leg — but you skip the fakeout that traps everyone else.</span></div>
+        </div></div>
+      </div>
+      <div class="item bg strat">
+        <div class="head"><div class="main"><div class="name">Breakout straddle <span class="pill mid">medium</span></div><div class="meta">Pending orders both sides (OCO)</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">What</span><span>buy-stop above and sell-stop below the pre-release range; the triggered side rides, the other cancels.</span></div>
+          <div class="row"><span class="k">How</span><span>place stops outside the widened spread + a buffer; set them as OCO; expect slippage on fill.</span></div>
+          <div class="row"><span class="k">When</span><span>you expect a big move but genuinely can't call direction.</span></div>
+          <div class="row"><span class="k">Cost</span><span>whipsaw can trigger <b>both</b> sides for a double loss; spread spikes can trip orders early.</span></div>
+        </div></div>
+      </div>
+      <div class="item bg strat">
+        <div class="head"><div class="main"><div class="name">Fade the spike <span class="pill risk">advanced</span></div><div class="meta">Counter-trade the overreaction</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">What</span><span>trade against the initial spike, betting it was a liquidity grab that snaps back.</span></div>
+          <div class="row"><span class="k">How</span><span>small size, quick target near the pre-release price, hard time-stop. Only when there's no follow-through.</span></div>
+          <div class="row"><span class="k">When</span><span>experienced only. Reading "real move vs grab" live is the whole skill.</span></div>
+          <div class="row"><span class="k">Cost</span><span>fading a genuine trend is how accounts blow up. High risk.</span></div>
+        </div></div>
+      </div>
+      <div class="item bg strat">
+        <div class="head"><div class="main"><div class="name">Pre-position <span class="pill risk">gamble</span></div><div class="meta">Directional bet before the print</div></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="body"><div class="body-in">
+          <div class="row"><span class="k">What</span><span>enter before the release on a strong directional bias.</span></div>
+          <div class="row"><span class="k">How</span><span>reduced size, wide stop, accept gap risk — the number can blow straight through your stop.</span></div>
+          <div class="row"><span class="k">When</span><span>only with real conviction (trend + leading data align), and money you can lose.</span></div>
+          <div class="row"><span class="k">Cost</span><span>it's a coin-flip on the data. Treat it as one.</span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="callout"><b>The honest take:</b> for almost everyone, "stay flat" or "trade the settle" beats the rest over time. The spike exists to take stops — you don't have to be in it.</div>
+  </section>
+
+  <!-- ============ VIEW 3: POSITION ============ -->
+  <section class="view" id="v-pos">
+    <h1 class="view-title">Anatomy of a <em>spike</em>.</h1>
+    <p class="view-sub">What actually happens around a high-impact release — and how to size for it.</p>
+
+    <div class="card">
+      <h3>The release, minute by minute</h3>
+      <div class="timeline">
+        <div class="tl"><div class="t">T − 30 min</div><div class="d">Liquidity thins, spreads start creeping wider. Stop adding fresh risk.</div></div>
+        <div class="tl"><div class="t">T − 5 min</div><div class="d">Decision locked. No new entries. Final size + stop check, or be flat.</div></div>
+        <div class="tl hot"><div class="t">T = 0 · RELEASE</div><div class="d">Instant spike — often a fakeout. Spread can jump to 30–50+ pips in a blink.</div></div>
+        <div class="tl hot"><div class="t">0 – 60 sec</div><div class="d">Violent whipsaw. Slippage. Stops get wicked. The worst moment to react.</div></div>
+        <div class="tl"><div class="t">1 – 5 min</div><div class="d">First direction frequently reverses or extends. Noise still high.</div></div>
+        <div class="tl"><div class="t">5 – 15 min · THE SETTLE</div><div class="d">The real directional move forms. Cleaner structure, tighter spreads, better entries.</div></div>
+        <div class="tl"><div class="t">15 – 60 min</div><div class="d">Trend continuation or full fade back. Spreads normalize.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Sizing &amp; stops</h3>
+      <ul>
+        <li><b>Cut size ~50%</b> vs your normal gold trade. Volatility does the work; you don't need full size.</li>
+        <li><b>Never set tight stops right at the release</b> — they get wicked out on the spike. Give room, or be flat.</li>
+        <li><b>Budget the spread.</b> At $4,400 a 40-pip spread ≈ $4/oz round-trip, on top of slippage. Price it in before you enter.</li>
+        <li><b>Risk a fixed %</b> (≤1% is common) regardless of how "sure" you feel. Conviction is not a stop.</li>
+        <li><b>Stops on structure</b>, not a fixed tiny distance — beyond the swing high/low the move created.</li>
+        <li><b>One event at a time.</b> Don't stack correlated USD trades into the same number.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Direction logic (the default)</h3>
+      <div class="logic">
+        <div class="lr head"><span>Data comes in…</span><span></span><span style="text-align:right">Gold usually…</span></div>
+        <div class="lr"><span class="c">Hot inflation / strong jobs</span><span class="mid">→</span><span class="c" style="text-align:right;color:var(--down)">falls ↓</span></div>
+        <div class="lr"><span class="c">Cool inflation / weak jobs</span><span class="mid">→</span><span class="c" style="text-align:right;color:var(--up)">rises ↑</span></div>
+      </div>
+      <div class="callout" style="margin:13px 0 0"><b>The override:</b> gold trades on real yields <i>and</i> safe-haven flow. Stagflation fear, a risk-off shock, or a debt/geopolitical scare can send gold <i>up</i> even with a strong dollar. The textbook reaction is the base case, not a law.</div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW 4: CHECKLIST ============ -->
+  <section class="view" id="v-check">
+    <h1 class="view-title">Pre-event <em>checklist</em>.</h1>
+    <p class="view-sub">Run this before every release you trade. Tap to tick. Resets each session.</p>
+
+    <div class="progress">
+      <div class="bar"><i id="pbar"></i></div>
+      <span class="pcount" id="pcount">0 / 8</span>
+    </div>
+
+    <div id="checklist">
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">Exact release time confirmed <b>in my timezone</b></div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">Consensus + prior reading noted</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">Bull &amp; bear scenario + invalidation pre-defined</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">Position size reduced (~50%)</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">Spread + slippage budgeted into the stop</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">No fresh entry in the final 5 minutes</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">No tight stop sitting in the spike zone</div></div>
+      <div class="check"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><div class="ctxt">"Do nothing" is still on the table</div></div>
+    </div>
+
+    <div class="disc">
+      Educational reference only — not financial advice. Trading leveraged gold carries a high risk of loss; many retail traders lose money. Reaction ranges reflect 2025–26 high-volatility conditions with gold near record highs and vary widely with the volatility regime, the size of the surprise, and overlapping events. Always verify timing and consensus against a live economic calendar, and never risk capital you can't afford to lose.
+    </div>
+  </section>
+
+  </main>
+
+  <nav><div class="nav-in">
+    <button class="nb active" data-tab="v-movers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Movers<span class="nb-dot"></span></button>
+    <button class="nb" data-tab="v-play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h10"/></svg>Playbook<span class="nb-dot"></span></button>
+    <button class="nb" data-tab="v-pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M5 9l7-7 7 7"/><path d="M5 15l7 7 7-7"/></svg>Position<span class="nb-dot"></span></button>
+    <button class="nb" data-tab="v-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Checklist<span class="nb-dot"></span></button>
+  </div></nav>
+
+</div>
+
+<script>
+  // tabs
+  const tabs = document.querySelectorAll('.nb');
+  const views = document.querySelectorAll('.view');
+  tabs.forEach(b=>b.addEventListener('click',()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    views.forEach(v=>v.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+
+  // accordions
+  document.querySelectorAll('.item').forEach(it=>{
+    const head = it.querySelector('.head');
+    const body = it.querySelector('.body');
+    head.addEventListener('click',()=>{
+      const open = it.classList.contains('open');
+      // close siblings in same .acc
+      it.closest('.acc').querySelectorAll('.item.open').forEach(o=>{
+        if(o!==it){o.classList.remove('open');o.querySelector('.body').style.maxHeight=null;}
+      });
+      if(open){it.classList.remove('open');body.style.maxHeight=null;}
+      else{it.classList.add('open');body.style.maxHeight=body.scrollHeight+'px';}
+    });
+  });
+
+  // checklist
+  const checks = document.querySelectorAll('.check');
+  const bar = document.getElementById('pbar');
+  const count = document.getElementById('pcount');
+  function refresh(){
+    const done = document.querySelectorAll('.check.done').length;
+    bar.style.width = (done/checks.length*100)+'%';
+    count.textContent = done+' / '+checks.length;
+  }
+  checks.forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('done');refresh();}));
+
+  // theme: follow device default, allow manual toggle
+  if(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches){document.body.classList.add('light');}
+  document.getElementById('themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
+</script>
+</body>
+</html>
